@@ -71,7 +71,7 @@ Usuario / Cliente HTTP
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/matexs/Prueba-Tecnica-Mateo-Rey.git
 cd prueba-tecnica-unilink
 ```
 
@@ -101,7 +101,7 @@ MODELO_EMBEDDING=openai/text-embedding-3-small
 
 Si preferís usar **OpenAI directo**, podés cambiar la URL base a `https://api.openai.com/v1`, colocar tu clave `sk-...` en `OPENAI_API_KEY`, y cambiar los nombres de los modelos correspondientes (ej. `gpt-4o-mini` y `text-embedding-3-small`).
 
-### 3. Agregar documentación
+### 3. Agregar documentación (Por defecto ya trae)
 
 Copiá los archivos de documentación a la carpeta `python-api/docs/`:
 
@@ -126,6 +126,17 @@ python-api  | [INFO] Listening at: http://0.0.0.0:5000
 n8n         | Editor is now accessible via: http://localhost:5678
 ```
 
+## 5. Importar el workflow en n8n
+
+1. Abrí el editor de n8n en [http://localhost:5678](http://localhost:5678)
+2. En el menú lateral izquierdo, hacé clic en **Workflows**
+3. Hacé clic en el botón **Import** (ícono de flecha hacia arriba)
+4. Seleccioná el archivo `n8n/workflow_soporte.json`
+5. **¡Listo!** No es necesario configurar credenciales dentro de la interfaz de n8n. El workflow está 100% automatizado mediante nodos HTTP Request que leen de manera segura las variables de entorno de tu archivo `.env` (`OPENAI_API_KEY` y `OPENAI_BASE_URL`) que definiste en el `docker-compose.yml`.
+6. Activá el workflow usando el toggle **Publish** (arriba a la derecha).
+
+> ⚠️ El workflow solo acepta solicitudes cuando está **activo**. Caso contrario, el webhook no responde.
+
 ---
 
 ## Cómo usar el sistema
@@ -144,7 +155,7 @@ Respuesta esperada:
 ```json
 {
   "estado": "ok",
-  "fragmentos_indexados": 42
+  "fragmentos_indexados": 19
 }
 ```
 
@@ -200,18 +211,6 @@ curl http://localhost:5000/salud
 }
 ```
 
----
-
-## Importar el workflow en n8n
-
-1. Abrí el editor de n8n en [http://localhost:5678](http://localhost:5678)
-2. En el menú lateral izquierdo, hacé clic en **Workflows**
-3. Hacé clic en el botón **Import** (ícono de flecha hacia arriba)
-4. Seleccioná el archivo `n8n/workflow_soporte.json`
-5. **¡Listo!** No es necesario configurar credenciales dentro de la interfaz de n8n. El workflow está 100% automatizado mediante nodos HTTP Request que leen de manera segura las variables de entorno de tu archivo `.env` (`OPENAI_API_KEY` y `OPENAI_BASE_URL`) que definiste en el `docker-compose.yml`.
-6. Activá el workflow usando el toggle **Active** (arriba a la derecha).
-
-> ⚠️ El workflow solo acepta solicitudes cuando está **activo**. Si el toggle está en gris, el webhook no responde.
 
 ---
 

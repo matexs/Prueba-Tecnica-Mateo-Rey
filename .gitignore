@@ -1,0 +1,59 @@
+# ============================================================
+# Gitignore - Prueba Técnica Machine Learning Unilink
+# ============================================================
+
+# ── Variables de Entorno y Secretos ──────────────────────────
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+
+# ── Entorno de Desarrollo Python ──────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+.poetry/
+.mypy_cache/
+
+# ── Datos de la Aplicación y Persistencia Local ───────────────
+# Ignorar índice FAISS y metadatos locales generados en el host
+*faiss_indice.bin
+*metadatos.json
+python-api/faiss_indice.bin
+python-api/metadatos.json
+
+# ── Datos de n8n ──────────────────────────────────────────────
+# Ignorar base de datos local SQLite, llaves de encriptación y logs de n8n
+n8n/datos/
+n8n/datos/**/*
+
+# ── IDEs y Editores de Texto ──────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+
+# ── Archivos del Sistema Operativo ─────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

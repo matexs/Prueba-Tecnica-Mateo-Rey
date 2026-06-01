@@ -1,0 +1,131 @@
+# ============================================================
+# docker-compose.yml
+# Prueba Técnica Machine Learning Unilink
+# ============================================================
+# Levanta dos servicios en la misma red interna:
+#   - python-api : Flask + FAISS + OpenAI embeddings
+#   - n8n        : Orquestador de flujos (webhook → HTTP → OpenAI → respuesta)
+#
+# Uso:
+#   1. cp .env.example .env  (y completar OPENAI_API_KEY)
+#   2. docker compose up --build
+# ============================================================
+
+services:
+
+  # ── Servicio 1: API Python ──────────────────────────────────────────────────
+  python-api:
+    build:
+      context: ./python-api
+      dockerfile: Dockerfile
+
+    container_name: python-api
+
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      # Clave de API del proveedor (OpenRouter o OpenAI directo — definida en .env)
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+
+      # URL base del proveedor — cambiar aquí para alternar entre OpenRouter y OpenAI
+      # OpenRouter: https://openrouter.ai/api/v1
+      # OpenAI:     https://api.openai.com/v1
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}
+
+      # Modelo de chat (usado por n8n, referenciado aquí para trazabilidad)
+      # Con OpenRouter usar formato: openai/gpt-4o-mini
+      MODELO_OPENAI: ${MODELO_OPENAI:-openai/gpt-4o-mini}
+
+      # Modelo de embeddings — con OpenRouter usar: openai/text-embedding-3-small
+      MODELO_EMBEDDING: ${MODELO_EMBEDDING:-openai/text-embedding-3-small}
+
+      # Parámetros de fragmentación de documentos
+      TAMANO_FRAGMENTO: ${TAMANO_FRAGMENTO:-500}
+      SOLAPAMIENTO_FRAGMENTO: ${SOLAPAMIENTO_FRAGMENTO:-50}
+
+      # Puerto interno del servidor gunicorn
+      PUERTO_API: ${PUERTO_API:-5000}
+
+    volumes:
+      # Persistir el índice FAISS y los metadatos fuera del contenedor
+      # (evita re-ingestar cada vez que se reinicia el contenedor)
+      - indices_faiss:/app
+
+      # Montar la carpeta de documentos desde el host
+      - ./python-api/docs:/app/docs:ro
+
+    networks:
+      - red_soporte
+
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:5000/salud')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+
+  # ── Servicio 2: n8n ─────────────────────────────────────────────────────────
+  n8n:
+    image: n8nio/n8n:latest
+
+    container_name: n8n
+
+    restart: unless-stopped
+
+    ports:
+      - "5678:5678"
+
+    environment:
+      # URL base de n8n (necesaria para que los webhooks funcionen correctamente)
+      N8N_HOST: 0.0.0.0
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678
+
+      # Deshabilitar autenticación básica para facilitar el desarrollo
+      # (habilitar N8N_BASIC_AUTH_ACTIVE=true en producción)
+      N8N_BASIC_AUTH_ACTIVE: "false"
+
+      # Habilitar acceso a variables de entorno desde expresiones n8n ($env.VARIABLE)
+      # Necesario para que el workflow pueda leer OPENAI_API_KEY con $env.OPENAI_API_KEY
+      NODE_FUNCTION_ALLOW_EXTERNAL: "*"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+
+      # Clave y URL del proveedor de IA — accesibles en el workflow con $env.OPENAI_API_KEY
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}
+      MODELO_OPENAI: ${MODELO_OPENAI:-openai/gpt-4o-mini}
+
+      # Zona horaria en español (Argentina)
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+
+    volumes:
+      # Persistir flujos, credenciales y configuración de n8n
+      - ./n8n/datos:/home/node/.n8n
+
+    networks:
+      - red_soporte
+
+    depends_on:
+      python-api:
+        condition: service_healthy
+
+
+# ── Volúmenes ──────────────────────────────────────────────────────────────────
+volumes:
+  # Volumen nombrado para persistir faiss_indice.bin y metadatos.json
+  indices_faiss:
+    driver: local
+
+
+# ── Red interna ────────────────────────────────────────────────────────────────
+networks:
+  red_soporte:
+    driver: bridge
+    name: red_soporte

@@ -1,0 +1,24 @@
+# ============================================================
+# requirements.txt — python-api
+# Prueba Técnica Machine Learning Unilink
+# ============================================================
+
+# --- Framework web ---
+flask==3.1.1
+gunicorn==23.0.0          # Servidor WSGI de producción (reemplaza al servidor de desarrollo de Flask)
+
+# --- API de OpenAI ---
+openai==1.82.0            # Cliente oficial de OpenAI (embeddings + chat completions)
+
+# --- Índice vectorial ---
+faiss-cpu==1.10.0         # FAISS para CPU (sin dependencia de CUDA)
+
+# --- Álgebra lineal (requerido por FAISS) ---
+numpy==2.2.6
+
+# --- Lectura de PDFs ---
+pdfplumber==0.11.6        # Extracción de texto de PDFs (preferido)
+pypdf==5.5.0              # Fallback por si pdfplumber falla
+
+# --- Utilidades de entorno ---
+python-dotenv==1.1.0      # Carga automática del archivo .env

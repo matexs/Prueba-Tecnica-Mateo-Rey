@@ -72,7 +72,7 @@ Usuario / Cliente HTTP
 
 ```bash
 git clone https://github.com/matexs/Prueba-Tecnica-Mateo-Rey.git
-cd prueba-tecnica-unilink
+cd Prueba-Tecnica-Mateo-Rey
 ```
 
 ### 2. Configurar variables de entorno

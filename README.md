@@ -1,4 +1,4 @@
-# Asistente de Soporte Técnico — Prueba Técnica Unilink
+# Asistente de Soporte Técnico
 
 Sistema de soporte automatizado que responde preguntas usando documentación técnica interna. El usuario envía una pregunta en lenguaje natural; el sistema busca los fragmentos más relevantes de la documentación y genera una respuesta precisa usando IA, **sin inventar información que no esté en los documentos**.
 
